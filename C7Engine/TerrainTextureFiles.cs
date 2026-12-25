@@ -26,7 +26,13 @@ namespace C7Engine {
 
 		// Assigns the texture file and index to all the tiles in the provided map.
 		public static void AssignTextureDetails(Random rand, List<TerrainType> terrainTypes, GameMap m) {
-			foreach (Tile t in m.tiles) {
+			AssignTextureDetails(rand, terrainTypes, m.tiles);
+		}
+
+		// Assigns the texture file and index to the given tiles only. The random
+		// numbers are just for tiles that are surrounded by sea or ocean.
+		internal static void AssignTextureDetails(Random rand, List<TerrainType> terrainTypes, List<Tile> tiles) {
+			foreach (Tile t in tiles) {
 				t.ExtraInfo = new();
 
 				Dictionary<string, int> terrainCounts = new();
@@ -69,7 +75,8 @@ namespace C7Engine {
 					}
 				} else if (terrainCounts["tundra"] > 0) {
 					// Fun fact - tundra can only border grassland and coast, so
-					// this is sufficient for all tundra cases.
+					// this is sufficient for all tundra cases. HillClimate
+					// takes care of that for hilly tiles.
 					SetExtraInfo(t, neighbors, TextureFile.xtgc);
 				} else if (uniqueNeighbors >= 3) {
 					// 3 distinct types (must be combinations of D, P, G, C)

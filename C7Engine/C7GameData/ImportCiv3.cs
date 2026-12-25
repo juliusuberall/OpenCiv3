@@ -62,6 +62,9 @@ namespace C7GameData {
 		private void ImportSharedBiqData() {
 			save.TerrainImprovements = SaveTerrainImprovement.Civ3Improvements().ToList();
 
+			// Maps from Civ3 keep the terrain and ground textures they come with.
+			save.Map.hasHillClimates = true;
+
 			ImportTimeScale();
 			ImportRaces();
 			ImportCultureGroups();

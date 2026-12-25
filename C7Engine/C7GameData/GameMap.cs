@@ -15,6 +15,10 @@ namespace C7GameData {
 		public int techRate;
 		public int optimalNumberOfCities;
 
+		// Whether hilly tiles have the base terrain of their surroundings. This
+		// is false for maps of older versions, which always used grassland.
+		public bool hasHillClimates;
+
 		public List<Tile> tiles { get; set; }
 
 		// The list of continents, with continents[0] being the largest continent.

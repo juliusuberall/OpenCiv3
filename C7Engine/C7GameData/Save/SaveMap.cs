@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using C7Engine;
 
 namespace C7GameData.Save {
 
@@ -7,6 +8,7 @@ namespace C7GameData.Save {
 		public bool wrapHorizontally, wrapVertically;
 		public int techRate;
 		public int optimalNumberOfCities;
+		public bool hasHillClimates;
 		public List<SaveTile> tiles = new List<SaveTile>();
 		public List<SaveTile> startingLocations = new();
 		public List<SaveTile> barbarianCamps = new();
@@ -19,6 +21,7 @@ namespace C7GameData.Save {
 			wrapVertically = map.wrapVertically;
 			techRate = map.techRate;
 			optimalNumberOfCities = map.optimalNumberOfCities;
+			hasHillClimates = map.hasHillClimates;
 			tiles = map.tiles.ConvertAll(tile => new SaveTile(tile));
 			startingLocations = map.startingLocations.ConvertAll(x => new SaveTile(x));
 			barbarianCamps = map.barbarianCamps.ConvertAll(x => new SaveTile(x));
@@ -31,6 +34,7 @@ namespace C7GameData.Save {
 				wrapVertically = wrapVertically,
 				techRate = techRate,
 				optimalNumberOfCities = optimalNumberOfCities,
+				hasHillClimates = hasHillClimates,
 				tiles = tiles.ConvertAll(tile => tile.ToTile(gd.terrainTypes, gd.Resources, gd.terrainImprovements)),
 			};
 			foreach (SaveTile st in startingLocations) {
@@ -41,6 +45,7 @@ namespace C7GameData.Save {
 			}
 			gameMap.computeNeighbors();
 			gameMap.computeCardinalRiverFlags();
+			HillClimate.UpgradeOldMap(gameMap, gd.terrainTypes);
 			return gameMap;
 		}
 	}

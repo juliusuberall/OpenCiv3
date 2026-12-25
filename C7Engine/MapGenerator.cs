@@ -145,6 +145,11 @@ namespace C7Engine {
 
 			// TODO: Goody huts, barbarian camps.
 
+			// Step 12: Give hills and mountains the climate around them. The
+			// steps above still see grassland there, so this doesn't influence
+			// where they place things.
+			HillClimate.AssignClimates(gameMap, mgd.terrainTypes);
+
 			// Last step: Assign the terrain file and image ids to each tile so
 			// we know which texture to use when displaying them.
 			TerrainTextureFiles.AssignTextureDetails(new Random(mgd.mapSeed + 0xebac), mgd.terrainTypes, gameMap);
