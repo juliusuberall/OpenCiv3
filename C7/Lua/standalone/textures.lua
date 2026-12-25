@@ -196,6 +196,20 @@ return function(civ3_textures)
     c7_textures.civ_colors["color_" .. (i-1)] = { path = "", hex_color = hex_color }
   end
 
+  -- Hills, mountains and volcanoes have their own art for each climate
+  for key, file in pairs { mountain = "mountain", hill = "hills", volcano = "volcano" } do
+    local art = c7_textures.terrain[key]
+    local path = "Art/Terrain/" .. file
+    art.plains = path .. " plains.png"
+    art.desert = path .. " desert.png"
+    art.tundra = path .. " tundra.png"
+    art.marsh = path .. " marsh.png"
+    art.plains_forest = path .. " plains forest.png"
+    art.tundra_forest = path .. " tundra forest.png"
+    -- Forests don't grow in the desert, so there is no art with trees
+    art.desert_forest = art.desert
+  end
+
   c7_textures.animations.cursor = {
     path = "Art/Animations/Cursor.png",
     animation_rows = 2,

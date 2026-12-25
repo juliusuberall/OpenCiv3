@@ -46,23 +46,46 @@ function terrain.base:map_object_to_sprite(tile)
   }
 end
 
+-- Civ3 has the same hills and mountains for all climates. The keys for the
+-- climates are there for texture sets that have different ones.
 terrain.mountain = {
   base = TERRAIN .. "Mountains.pcx",
   jungle = TERRAIN .. "mountain jungles.pcx",
   snow = TERRAIN .. "Mountains-snow.pcx",
   forest = TERRAIN .. "mountain forests.pcx",
+  plains = TERRAIN .. "Mountains.pcx",
+  desert = TERRAIN .. "Mountains.pcx",
+  tundra = TERRAIN .. "Mountains.pcx",
+  marsh = TERRAIN .. "Mountains.pcx",
+  plains_forest = TERRAIN .. "mountain forests.pcx",
+  desert_forest = TERRAIN .. "mountain forests.pcx",
+  tundra_forest = TERRAIN .. "mountain forests.pcx",
 }
 
 terrain.hill = {
   base = TERRAIN .. "xhills.pcx",
   forest = TERRAIN .. "hill forests.pcx",
   jungle = TERRAIN .. "hill jungle.pcx",
+  plains = TERRAIN .. "xhills.pcx",
+  desert = TERRAIN .. "xhills.pcx",
+  tundra = TERRAIN .. "xhills.pcx",
+  marsh = TERRAIN .. "xhills.pcx",
+  plains_forest = TERRAIN .. "hill forests.pcx",
+  desert_forest = TERRAIN .. "hill forests.pcx",
+  tundra_forest = TERRAIN .. "hill forests.pcx",
 }
 
 terrain.volcano = {
   base = TERRAIN .. "Volcanos.pcx",
   forest = TERRAIN .. "Volcanos forests.pcx",
   jungle = TERRAIN .. "Volcanos jungles.pcx",
+  plains = TERRAIN .. "Volcanos.pcx",
+  desert = TERRAIN .. "Volcanos.pcx",
+  tundra = TERRAIN .. "Volcanos.pcx",
+  marsh = TERRAIN .. "Volcanos.pcx",
+  plains_forest = TERRAIN .. "Volcanos forests.pcx",
+  desert_forest = TERRAIN .. "Volcanos forests.pcx",
+  tundra_forest = TERRAIN .. "Volcanos forests.pcx",
 }
 
 terrain.barbarian_camp = {

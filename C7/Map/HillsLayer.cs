@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using C7.UIElements;
 using C7GameData;
 using Godot;
@@ -9,28 +11,30 @@ public class HillsLayer : LooseLayer {
 	public static readonly Vector2 mountainSize = new Vector2(128, 88);
 	public static readonly Vector2 volcanoSize = new Vector2(128, 88);  //same as mountain
 	public static readonly Vector2 hillsSize = new Vector2(128, 72);
-	private ImageTexture mountainTexture;
-	private ImageTexture snowMountainTexture;
-	private ImageTexture forestMountainTexture;
-	private ImageTexture jungleMountainTexture;
-	private ImageTexture hillsTexture;
-	private ImageTexture forestHillsTexture;
-	private ImageTexture jungleHillsTexture;
-	private ImageTexture volcanosTexture;
-	private ImageTexture forestVolcanoTexture;
-	private ImageTexture jungleVolcanoTexture;
+
+	// The art of one kind of hilly terrain. The textures have the keys of the texture config, e.g. "desert".
+	private record HillyArt(Vector2 Size, Vector2 Offset, Dictionary<string, ImageTexture> Textures);
+
+	private static readonly string[] artVariants = {
+		"base", "forest", "jungle",
+		"plains", "desert", "tundra", "marsh",
+		"plains_forest", "desert_forest", "tundra_forest",
+	};
+
+	private readonly HillyArt mountainArt;
+	private readonly HillyArt hillsArt;
+	private readonly HillyArt volcanoArt;
+	private readonly ImageTexture snowMountainTexture;
 
 	public HillsLayer() {
-		mountainTexture = TextureLoader.Load("terrain.mountain.base");
+		mountainArt = LoadArt("terrain.mountain", mountainSize, new Vector2(0, -12));
+		hillsArt = LoadArt("terrain.hill", hillsSize, new Vector2(0, -4));
+		volcanoArt = LoadArt("terrain.volcano", volcanoSize, new Vector2(0, -12));
 		snowMountainTexture = TextureLoader.Load("terrain.mountain.snow");
-		forestMountainTexture = TextureLoader.Load("terrain.mountain.forest");
-		jungleMountainTexture = TextureLoader.Load("terrain.mountain.jungle");
-		hillsTexture = TextureLoader.Load("terrain.hill.base");
-		forestHillsTexture = TextureLoader.Load("terrain.hill.forest");
-		jungleHillsTexture = TextureLoader.Load("terrain.hill.jungle");
-		volcanosTexture = TextureLoader.Load("terrain.volcano.base");
-		forestVolcanoTexture = TextureLoader.Load("terrain.volcano.forest");
-		jungleVolcanoTexture = TextureLoader.Load("terrain.volcano.jungle");
+	}
+
+	private static HillyArt LoadArt(string configKey, Vector2 size, Vector2 offset) {
+		return new HillyArt(size, offset, artVariants.ToDictionary(v => v, v => TextureLoader.Load($"{configKey}.{v}")));
 	}
 
 	public override void drawObject(LooseView looseView, GameData gameData, Tile tile, Vector2 tileCenter) {
@@ -38,56 +42,45 @@ public class HillsLayer : LooseLayer {
 		if (CleanMapSettings.IsHiding(CleanMapToggle.HideMountains) && (tile.IsMountains() || tile.IsVolcano())) return;
 		if (CleanMapSettings.IsHiding(CleanMapToggle.HideHills) && tile.IsHills()) return;
 
-		int pcxIndex = GetMountainIndex(tile);
+		HillyArt art = tile.IsMountains() ? mountainArt : tile.IsHills() ? hillsArt : volcanoArt;
+		ImageTexture texture = tile.IsMountains() && tile.isSnowCapped
+			? snowMountainTexture
+			: art.Textures[GetArtVariant(tile)];
 
+		// The index of the sprite in the sheet depends on the hills next to this one.
+		int pcxIndex = GetMountainIndex(tile);
 		int row = pcxIndex / 4;
 		int column = pcxIndex % 4;
 
-		if (tile.IsMountains()) {
-			Rect2 mountainRectangle = new Rect2(column * mountainSize.X, row * mountainSize.Y, mountainSize);
-			Rect2 screenTarget = new Rect2(tileCenter - (float)0.5 * mountainSize + new Vector2(0, -12), mountainSize);
-			ImageTexture mountainGraphics;
-			if (tile.isSnowCapped) {
-				mountainGraphics = snowMountainTexture;
-			} else {
-				TerrainType dominantVegetation = DominantVegetationForHillyTile(tile);
-				if (dominantVegetation.isForest()) {
-					mountainGraphics = forestMountainTexture;
-				} else if (dominantVegetation.isJungle()) {
-					mountainGraphics = jungleMountainTexture;
-				} else {
-					mountainGraphics = mountainTexture;
-				}
-			}
-			looseView.DrawTextureRectRegion(mountainGraphics, screenTarget, mountainRectangle);
-		} else if (tile.IsHills()) {
-			Rect2 hillsRectangle = new Rect2(column * hillsSize.X, row * hillsSize.Y, hillsSize);
-			Rect2 screenTarget = new Rect2(tileCenter - (float)0.5 * hillsSize + new Vector2(0, -4), hillsSize);
-			ImageTexture hillGraphics;
-			TerrainType dominantVegetation = DominantVegetationForHillyTile(tile);
-			if (dominantVegetation.isForest()) {
-				hillGraphics = forestHillsTexture;
-			} else if (dominantVegetation.isJungle()) {
-				hillGraphics = jungleHillsTexture;
-			} else {
-				hillGraphics = hillsTexture;
-			}
-			looseView.DrawTextureRectRegion(hillGraphics, screenTarget, hillsRectangle);
-		} else if (tile.IsVolcano()) {
-			Rect2 volcanoRectangle = new Rect2(column * volcanoSize.X, row * volcanoSize.Y, volcanoSize);
-			Rect2 screenTarget = new Rect2(tileCenter - (float)0.5 * volcanoSize + new Vector2(0, -12), volcanoSize);
-			ImageTexture volcanoGraphics;
-			TerrainType dominantVegetation = DominantVegetationForHillyTile(tile);
-			if (dominantVegetation.isForest()) {
-				volcanoGraphics = forestVolcanoTexture;
-			} else if (dominantVegetation.isJungle()) {
-				volcanoGraphics = jungleVolcanoTexture;
-			} else {
-				volcanoGraphics = volcanosTexture;
-			}
-			looseView.DrawTextureRectRegion(volcanoGraphics, screenTarget, volcanoRectangle);
+		Rect2 textureRectangle = new Rect2(column * art.Size.X, row * art.Size.Y, art.Size);
+		Rect2 screenTarget = new Rect2(tileCenter - (float)0.5 * art.Size + art.Offset, art.Size);
+		looseView.DrawTextureRectRegion(texture, screenTarget, textureRectangle);
+	}
+
+	// Returns which of the art variants matches the vegetation and the climate around the tile.
+	private string GetArtVariant(Tile tile) {
+		TerrainType dominantVegetation = DominantVegetationForHillyTile(tile);
+		if (dominantVegetation.isJungle()) {
+			return "jungle";
 		}
 
+		string climate = GetClimate(tile);
+		if (dominantVegetation.isForest()) {
+			// There is no variant for marsh, because a tile next to a marsh never has forest on all sides.
+			return climate == "grassland" ? "forest" : climate + "_forest";
+		}
+		return climate == "grassland" ? "base" : climate;
+	}
+
+	// The climate is the base terrain, except for grassland with a marsh across one of the four tile edges.
+	private static string GetClimate(Tile tile) {
+		return tile.baseTerrainType.Key switch {
+			"plains" => "plains",
+			"desert" or "flood plain" => "desert",
+			"tundra" => "tundra",
+			"grassland" when tile.GetEdgeNeighbors().Any(t => t.HasMarsh()) => "marsh",
+			_ => "grassland",
+		};
 	}
 
 	private TerrainType DominantVegetationForHillyTile(Tile center) {
