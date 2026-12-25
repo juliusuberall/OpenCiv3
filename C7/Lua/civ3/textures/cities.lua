@@ -5,6 +5,10 @@ local cities = {
   extra_data = {
     path = "Art/Cities/rMIDEAST.pcx",
     wallsPath = "Art/Cities/MIDEASTWALL.pcx",
+    -- Culture groups with their own art; all others use the default path above
+    culture_group_paths = {
+      European = "Art/Cities/rEURO.pcx",
+    },
   },
 }
 
@@ -21,8 +25,11 @@ function cities:map_object_to_sprite(city_graphics_details)
     } 
   end 
 
+  local culture_group = city_graphics_details.cultureGroup
+  local path = culture_group and self.extra_data.culture_group_paths[culture_group]
+
   return {
-    path = self.extra_data.path,
+    path = path or self.extra_data.path,
     crop_region = { city_graphics_details.sizeRank * CITY_WIDTH, city_graphics_details.eraIndex * CITY_HEIGHT, CITY_WIDTH, CITY_HEIGHT },
     shadows = false,
   }

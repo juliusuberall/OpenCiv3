@@ -44,6 +44,7 @@ local c7_texture_list = {
   "Art/Terrain/craters.png",
   "Art/Terrain/pollution.png",
   "Art/Cities/rMIDEAST.png",
+  "Art/Cities/rEURO.png",
   "Art/Cities/MIDEASTWALL.png",
   "Art/Cities/DESTROY.png",
   "Art/city screen/CityIcons.png",
