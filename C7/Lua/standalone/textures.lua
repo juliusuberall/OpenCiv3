@@ -191,9 +191,6 @@ end
 return function(civ3_textures)
   local c7_textures = utils.transform_paths(civ3_textures, path_transformer)
 
-  -- TODO: Add proper replacement for the asset
-  c7_textures.terrain.river_delta = "Art/Terrain/mtnRivers.png"
-
   c7_textures.civ_colors = {}
   for i, hex_color in ipairs(civ_colors) do
     c7_textures.civ_colors["color_" .. (i-1)] = { path = "", hex_color = hex_color }
